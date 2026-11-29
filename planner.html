@@ -363,7 +363,14 @@ async function revisePlannedStop(ordinal,replacementInput){
  if(address===null||!address||!address.trim()||address.trim()===selected.address)return;
  const name=replacementInput?replacementInput.name:prompt('Replacement facility name',selected.name);
  if(name===null||!name||!name.trim())return;
- const geo=await geocode(address.trim());
+ // Prefer coordinates already known for listed truck stops; public geocoders miss many real truck-stop addresses.
+ const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ let geo=null;
+ try{
+  const known=(await loadRouteStrideDirectories()).find(d=>norm(d.address)===norm(address)&&Number.isFinite(+d.lat)&&Number.isFinite(+d.lng));
+  if(known)geo={lat:+known.lat,lng:+known.lng};
+ }catch(e){}
+ if(!geo)geo=await geocode(address.trim());
  if(!geo){alert('Could not locate replacement. Original plan retained.');return;}
  const replacement={name:name.trim(),address:address.trim(),lat:geo.lat,lng:geo.lng,plannedKind:selected.kind};
  const saved={stops:lastPlanStops,route:lastRoute,origin:lastOrigin,dest:lastDest,html:document.getElementById('generated').innerHTML};

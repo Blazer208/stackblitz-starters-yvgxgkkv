@@ -109,3 +109,16 @@ test('changing a stop recalculates, and an unusable replacement keeps the origin
  assert.equal(JSON.stringify(vm.runInContext('lastPlanStops',ctx).map(s=>s.address)),snapshot);
  assert.match(ctx.document.getElementById('status').innerHTML,/original plan retained/);
 });
+test('a replacement listed in the stop directory uses its known coordinates when the public geocoder cannot find it',async()=>{
+ const {ctx,dir}=harness();await ctx.buildGenericPlan();
+ const before=Array.from(vm.runInContext('lastPlanStops',ctx));
+ const alt=dir.find(d=>!before.some(s=>s.address===d.address)&&miles(PICKUP,d)>=185&&miles(PICKUP,d)<=235);
+ assert.ok(alt);
+ const original=ctx.fetchTimed;
+ ctx.fetchTimed=async(url,o)=>url.endsWith('-directory')?{ok:true,json:async()=>({stops:[{...alt}]})}:original(url,o);
+ // geocoder knows nothing about the address
+ assert.equal(await ctx.geocode(alt.address),undefined);
+ const ok=await ctx.revisePlannedStop(0,{address:alt.address,name:alt.name});
+ assert.equal(ok,true,ctx.document.getElementById('status').innerHTML);
+ assert.ok(Array.from(vm.runInContext('lastPlanStops',ctx)).some(s=>s.address===alt.address));
+});
