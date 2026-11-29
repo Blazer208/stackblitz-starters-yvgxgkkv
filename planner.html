@@ -150,7 +150,6 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}input,texta
   <div class="grid3" style="margin-top:12px">
    <div><label>Overall combination length (feet)</label><input id="overallFeet" type="number" value="75" min="54" max="100"></div><div><label>Overall width (inches; 102 = 8 ft 6 in)</label><input id="widthInches" type="number" value="102" min="60" max="102"></div><div><label>Overall height (inches; 162 = 13 ft 6 in)</label><input id="heightInches" type="number" value="162" min="60" max="180"></div><div><label>Loaded gross weight (lb)</label><input id="grossWeight" type="number" value="80000" min="1000" max="80000"></div><div><label>Trailer length (feet)</label><input id="trailerFeet" type="number" value="53" min="1" max="53"></div><div><label>Reefer</label><input id="reefer" value=""></div>
    <div><label>Max drive hours/day</label><input id="maxHours" type="number" step=".25" value="9" min="1" max="11"></div>
-   <div><label>Cycle hours available</label><input id="cycle" type="number" step=".25" value="52.5"></div>
    <div><label>Average speed (mph)</label><input id="avgSpeed" type="number" step="1" value="55"></div>
   </div>
   <div style="margin-top:12px"><label>Company route / highways</label><textarea id="notes">I-94 → US-151 → I-80 → I-15 → local to Springville</textarea></div>
@@ -356,21 +355,65 @@ function stopCard(s,title,note){
 const LEG_POLICY=STOP_POLICY;
 let manualStopQueue=[];
 let routeStrideSelectionOrdinal=0;
-async function revisePlannedStop(ordinal){
+async function revisePlannedStop(ordinal,replacementInput){
  const candidates=lastPlanStops.filter(s=>s.kind==='break'||s.kind==='rest');
  const selected=candidates[ordinal];
  if(!selected)return;
- const address=prompt('Replacement truck stop full street address (recalculates the entire trip)',selected.address);
- if(address===null||!address.trim()||address.trim()===selected.address)return;
- const name=prompt('Replacement facility name',selected.name);
- if(name===null||!name.trim())return;
+ const address=replacementInput?replacementInput.address:prompt('Replacement truck stop full street address (recalculates the entire trip)',selected.address);
+ if(address===null||!address||!address.trim()||address.trim()===selected.address)return;
+ const name=replacementInput?replacementInput.name:prompt('Replacement facility name',selected.name);
+ if(name===null||!name||!name.trim())return;
  const geo=await geocode(address.trim());
  if(!geo){alert('Could not locate replacement. Original plan retained.');return;}
  const replacement={name:name.trim(),address:address.trim(),lat:geo.lat,lng:geo.lng,plannedKind:selected.kind};
+ const saved={stops:lastPlanStops,route:lastRoute,origin:lastOrigin,dest:lastDest,html:document.getElementById('generated').innerHTML};
  window.routeStrideReplacement={ordinal,stop:replacement};
- await buildPlan();
+ try{
+  await buildPlan();
+  const used=lastPlanStops.some(s=>s.address===replacement.address);
+  if(!lastPlanStops.length||!used){
+   const reason=document.getElementById('status').textContent||String(document.getElementById('status').innerHTML).replace(/<[^>]+>/g,'')||'The replacement does not fit the entered driving limits or the route corridor.';
+   lastPlanStops=saved.stops;lastRoute=saved.route;lastOrigin=saved.origin;lastDest=saved.dest;
+   document.getElementById('generated').innerHTML=saved.html;
+   document.getElementById('status').innerHTML='<span class="error"><b>Replacement not used; original plan retained.</b> '+esc(reason)+'</span>';
+   return false;
+  }
+  return true;
+ }finally{window.routeStrideReplacement=null;}
 }
 
+const DISPATCH_NORTHERN_CORRIDOR=[
+ {name:'Ennis, MT (US-287)',lat:45.349,lng:-111.732},{name:'Bozeman, MT (US-191 / I-90)',lat:45.680,lng:-111.039},
+ {name:'Billings, MT (I-90)',lat:45.783,lng:-108.501},{name:'Miles City, MT (I-94)',lat:46.408,lng:-105.841},
+ {name:'Dickinson, ND (I-94)',lat:46.879,lng:-102.789},{name:'Bismarck, ND (I-94)',lat:46.808,lng:-100.784},
+ {name:'Fargo, ND (I-94)',lat:46.877,lng:-96.789},{name:'Minneapolis, MN (I-94 / I-694)',lat:44.978,lng:-93.265},
+ {name:'Eau Claire, WI (I-94)',lat:44.811,lng:-91.498}
+];
+function usesNorthernCorridor(notes){
+ const t=String(notes||'').toUpperCase().replace(/[\s_]+/g,'-');
+ return /(MT-?87|US-?287|MT-?84|US-?191)/.test(t)&&/I-?94/.test(t);
+}
+function corridorMiles(a,b){return Math.hypot((b.lat-a.lat)*69,(b.lng-a.lng)*69*Math.cos((a.lat+b.lat)*Math.PI/360));}
+// Position of a point along the dispatcher corridor polyline (segment index + fraction).
+function corridorPosition(p,line){
+ let best=0,bestD=Infinity;
+ for(let i=0;i<line.length-1;i++){
+  const a=line[i],b=line[i+1],sc=Math.cos((a.lat+b.lat)*Math.PI/360),dx=(b.lng-a.lng)*69*sc,dy=(b.lat-a.lat)*69,px=(p.lng-a.lng)*69*sc,py=(p.lat-a.lat)*69;
+  const t=Math.max(0,Math.min(1,(px*dx+py*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(px-t*dx,py-t*dy);
+  if(d<bestD-1e-9){bestD=d;best=i+t;}
+ }
+ return best;
+}
+let lastCorridorOrigin=null,lastCorridorDest=null;
+// Ordered dispatcher waypoints lying between `from` and `to`; the road router is forced through them.
+function corridorWaypoints(from,to,notes=val('notes')){
+ if(!usesNorthernCorridor(notes))return [];
+ const line=[lastCorridorOrigin||from,...DISPATCH_NORTHERN_CORRIDOR,lastCorridorDest||to];
+ const f=corridorPosition(from,line),t=corridorPosition(to,line);
+ return DISPATCH_NORTHERN_CORRIDOR.filter((v,i)=>i+1>f&&i+1<t&&corridorMiles(from,v)>30&&corridorMiles(v,to)>30);
+}
+// Road route from a to b that follows the dispatcher corridor when one applies.
+function corridorRoute(a,b){return routeThrough([a,...corridorWaypoints(a,b),b]);}
 function legDriveHours(route,speed){return Math.max(route.duration/3600,route.distance/1609.344/speed);}
 let routeStrideDirectoryCache=null;
 async function loadRouteStrideDirectories(){
@@ -397,7 +440,8 @@ async function showRouteTruckStops(){
   const pickup=val('pickup'),delivery=val('delivery');
   if(!pickup||!delivery)throw Error('Enter pickup and delivery addresses first.');
   const [a,b,stops]=await Promise.all([geocode(pickup),geocode(delivery),loadRouteStrideDirectories()]);
-  const route=await routeThrough([a,b]);
+  lastCorridorOrigin=a;lastCorridorDest=b;
+  const route=await corridorRoute(a,b);
   const corridorPoints=roadCorridorPoints(a,b,route);
   const discovered=await Promise.all(['break','rest'].map(async kind=>{
    try{
@@ -467,18 +511,19 @@ function roadCorridorPoints(origin,destination,route,maxSearchMiles=Infinity){
  sampled.push({lat:points[j-1].lat+(points[j].lat-points[j-1].lat)*t,lng:points[j-1].lng+(points[j].lng-points[j-1].lng)*t});
  return sampled.slice(0,25);
 }
+function osmSearchPoints(origin,destination,corridorPoints){const end=corridorPoints&&corridorPoints.length>2?corridorPoints.at(-1):destination;return [origin,end].map(p=>({lat:p.lat,lng:p.lng}));}
 async function selectTruckStop(origin,destination,kind,network,hoursLeft,speed,capToDestination=false){
  let {minMiles,maxMiles,targetMiles}=stopWindow(kind,hoursLeft,speed,false);
  let directMiles=null;
  if(capToDestination){
-   try{directMiles=(await routeThrough([origin,destination])).distance/1609.344;}catch(e){throw new Error('Could not estimate remaining delivery mileage for the single short-trip break.');}
+   try{directMiles=(await corridorRoute(origin,destination)).distance/1609.344;}catch(e){throw new Error('Could not estimate remaining delivery mileage for the single short-trip break.');}
    maxMiles=Math.min(maxMiles,directMiles);
    minMiles=Math.max(0,Math.min(minMiles,maxMiles-100));
    targetMiles=Math.min(targetMiles,maxMiles);
    if(maxMiles<1)throw new Error('No delivery distance remains for the required short-trip break/fuel stop.');
  }
  let corridorPoints=[origin,destination].map(p=>({lat:p.lat,lng:p.lng}));
- try{const direct=await routeThrough([origin,destination]);directMiles=direct.distance/1609.344;corridorPoints=roadCorridorPoints(origin,destination,direct,maxMiles+75);}catch(e){if(e.status===429)throw e;}
+ try{const direct=await corridorRoute(origin,destination);directMiles=direct.distance/1609.344;corridorPoints=roadCorridorPoints(origin,destination,direct,maxMiles+75);}catch(e){if(e.status===429)throw e;}
  const candidates=[];
  const selectionOrdinal=routeStrideSelectionOrdinal++;
  const override=window.routeStrideReplacement;
@@ -492,33 +537,34 @@ async function selectTruckStop(origin,destination,kind,network,hoursLeft,speed,c
   const response=await fetchTimed('/api/automatic-stop-candidates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({points:corridorPoints,kind,network,targetMiles})});
   if(response.ok){const data=await response.json();candidates.push(...(data.stops||[]));}
  }catch(e){console.warn('Automatic stop directory unavailable:',e.message);}
- if(directMiles===null)try{directMiles=(await routeThrough([origin,destination])).distance/1609.344;}catch(e){}
+ if(directMiles===null)try{directMiles=(await corridorRoute(origin,destination)).distance/1609.344;}catch(e){}
 
  const assess=async(list,wideRange=false,anyNetwork=false)=>{
   const eligible=[];
-  const nearCandidates=list.filter(s=>allowedBrand(brandOf(s.name||s.brand||''),kind,anyNetwork?'automatic-fallback':network)&&Number.isFinite(+s.lat)&&Number.isFinite(+s.lng)&&Math.hypot((+s.lat-origin.lat)*69,(+s.lng-origin.lng)*69*Math.cos(origin.lat*Math.PI/180))>8)
+  const isOverride=s=>override&&override.ordinal===selectionOrdinal&&s.address===override.stop.address;
+  const nearCandidates=list.filter(s=>(isOverride(s)||allowedBrand(brandOf(s.name||s.brand||''),kind,anyNetwork?'automatic-fallback':network))&&Number.isFinite(+s.lat)&&Number.isFinite(+s.lng)&&Math.hypot((+s.lat-origin.lat)*69,(+s.lng-origin.lng)*69*Math.cos(origin.lat*Math.PI/180))>8)
    .map(s=>({...s,approxMiles:Math.hypot((s.lat-origin.lat)*69,(s.lng-origin.lng)*69*Math.cos(origin.lat*Math.PI/180))}))
    .filter(s=>s.approxMiles<=maxMiles*1.25+20&&s.approxMiles>=Math.max(0,minMiles*.55-20))
    .sort((a,b)=>Math.abs(a.approxMiles-targetMiles)-Math.abs(b.approxMiles-targetMiles));
   for(const stop of nearCandidates.slice(0,wideRange?48:24)){
-   let route;try{route=await routeThrough([origin,stop]);}catch(e){if(e.status===429)throw e;continue;}
+   let route;try{route=await corridorRoute(origin,stop);}catch(e){if(e.status===429)throw e;continue;}
    const miles=route.distance/1609.344,hours=legDriveHours(route,speed);
    if(!(miles>=Math.max(minMiles,kind==='rest'?15:1)&&miles<=maxMiles&&hours<=hoursLeft&&(kind!=='break'||hours<8)))continue;
    let detourMiles=Infinity;
    if(directMiles!==null){
     try{
-     const via=await routeThrough([origin,stop,destination]);
+     const via=await routeThrough([origin,...corridorWaypoints(origin,stop),stop,...corridorWaypoints(stop,destination),destination]);
      detourMiles=Math.max(0,via.distance/1609.344-directMiles);
     }catch(e){
      if(e.status===429)throw e;
      try{
-      const onward=await routeThrough([stop,destination]);
+      const onward=await corridorRoute(stop,destination);
       detourMiles=Math.max(0,(route.distance+onward.distance)/1609.344-directMiles);
      }catch(routeError){if(routeError.status===429)throw routeError;continue;}
     }
     if(detourMiles>(wideRange?80:35))continue;
    }
-   eligible.push({...stop,kind,miles,driveHours:hours,detourMiles,source:'Automatically selected directory location — road distance estimated; truck restrictions and entrance not verified'});
+   eligible.push({...stop,driverSelected:isOverride(stop),kind,miles,driveHours:hours,detourMiles,source:'Automatically selected directory location — road distance estimated; truck restrictions and entrance not verified'});
   }
   const stopScore=s=>{
    const preferred=kind==='break'&&['Pilot','Flying J'].includes(brandOf(s.name||s.brand||''));
@@ -533,7 +579,7 @@ async function selectTruckStop(origin,destination,kind,network,hoursLeft,speed,c
   const status=document.getElementById('status');
   if(status)status.innerHTML='<span class="spinner"></span>Expanding the stop search and adjusting spacing automatically…';
   try{
-   const response=await fetchTimed('/api/osm-truck-stops',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({points:[origin,destination].map(p=>({lat:p.lat,lng:p.lng})),kind,network})});
+   const response=await fetchTimed('/api/osm-truck-stops',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({points:osmSearchPoints(origin,destination,corridorPoints),kind,network})});
    if(response.ok){const data=await response.json();additionalCandidates=data.stops||[];eligible=await assess(additionalCandidates);}
   }catch(e){if(e.status===429)throw e;console.warn('Additional automatic stop lookup unavailable:',e.message);}
  }
@@ -546,7 +592,7 @@ async function selectTruckStop(origin,destination,kind,network,hoursLeft,speed,c
    if(response.ok){const data=await response.json();expandedCandidates.push(...(data.stops||[]));}
   }catch(e){if(e.status===429)throw e;console.warn('Expanded stop directory lookup unavailable:',e.message);}
   try{
-   const response=await fetchTimed('/api/osm-truck-stops',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({points:[origin,destination].map(p=>({lat:p.lat,lng:p.lng})),kind,network:fallbackNetwork})});
+   const response=await fetchTimed('/api/osm-truck-stops',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({points:osmSearchPoints(origin,destination,corridorPoints),kind,network:fallbackNetwork})});
    if(response.ok){const data=await response.json();expandedCandidates.push(...(data.stops||[]));}
   }catch(e){if(e.status===429)throw e;console.warn('Expanded public stop lookup unavailable:',e.message);}
   const combined=[...candidates,...additionalCandidates,...expandedCandidates];
@@ -595,11 +641,11 @@ async function selectTruckStop(origin,destination,kind,network,hoursLeft,speed,c
 async function buildGenericPlan(){
  const status=document.getElementById('status'),gen=document.getElementById('generated');
  const trip=val('trip')||'UNNUMBERED',pickupAddress=val('pickup'),deliveryAddress=val('delivery');
- const maxHours=Number(val('maxHours')),avgSpeed=Number(val('avgSpeed')),cycle=Number(val('cycle'));
+ const maxHours=Number(val('maxHours')),avgSpeed=Number(val('avgSpeed'));
  if(!pickupAddress||!deliveryAddress)throw new Error('Pickup and delivery addresses are required.');
  routeStrideSelectionOrdinal=0;
  manualStopQueue=Array.isArray(window.routeStrideSelectedStops)&&window.routeStrideSelectedStops.length?[...window.routeStrideSelectedStops]:(window.routeStrideSelectedStop?[window.routeStrideSelectedStop]:[]);
- if(!Number.isFinite(maxHours)||maxHours<1||maxHours>11||!Number.isFinite(avgSpeed)||avgSpeed<10||avgSpeed>75||!Number.isFinite(cycle)||cycle<=0)throw new Error('Enter drive hours from 1–11, speed from 10–75 mph, and positive cycle hours.');
+ if(!Number.isFinite(maxHours)||maxHours<1||maxHours>11||!Number.isFinite(avgSpeed)||avgSpeed<10||avgSpeed>75)throw new Error('Enter drive hours from 1–11 and speed from 10–75 mph.');
  status.innerHTML='<span class="spinner"></span>Locating current trip addresses…';
  // Sequential public lookups avoid simultaneous requests from one browser.
  const pickup=await geocode(pickupAddress),delivery=await geocode(deliveryAddress);
@@ -615,7 +661,8 @@ async function buildGenericPlan(){
    if(yardMiles>300||yardHours>=8||yardHours>=maxHours)throw new Error('The yard-to-pickup leg needs its own break/rest plan. Set the yard as the trip origin or shorten this move.');
    stops.unshift(yardStop);
  }
- let remaining=await routeThrough([current,deliveryStop]);
+ lastCorridorOrigin=pickupStop;lastCorridorDest=deliveryStop;
+ let remaining=await corridorRoute(current,deliveryStop);
  const deliveryMiles=remaining.distance/1609.344;
  const shortTripRequiresOneBreak=deliveryMiles>0&&deliveryMiles<650;
  let shortTripBreakAdded=false;
@@ -631,9 +678,9 @@ async function buildGenericPlan(){
      // This adds an overnight rather than inventing extra legal drive hours.
      if(dayIndex>1&&miles>=100&&miles<=350&&/Springville,\s*UT\b/i.test(deliveryAddress)){
        const stage={name:'Pilot Travel Center #747 — Springville staging',brand:'Pilot',kind:'rest',address:'1460 N 1750 W, Springville, UT 84663',lat:40.1875538,lng:-111.6415642,source:'Saved Utah receiver-area staging stop; truck entrance not verified'};
-       const stageRoute=await routeThrough([current,stage]);
+       const stageRoute=await corridorRoute(current,stage);
        const stageMiles=stageRoute.distance/1609.344,stageHours=legDriveHours(stageRoute,avgSpeed);
-       const stageToDelivery=await routeThrough([stage,deliveryStop]);
+       const stageToDelivery=await corridorRoute(stage,deliveryStop);
        const deliveryMiles=stageToDelivery.distance/1609.344;
        if(stageMiles>1&&stageHours<=Math.min(leg===0?7.75-dayHours:7.75,maxHours-dayHours)&&deliveryMiles<=30){
          stage.miles=stageMiles;stage.driveHours=stageHours;
@@ -669,7 +716,7 @@ async function buildGenericPlan(){
      if(stop.automaticAdjustment)adjustmentNotes.push(stop.automaticAdjustment);
      if(kind==='break'&&shortTripRequiresOneBreak)shortTripBreakAdded=true;
      entries.push(stop);stops.push(stop);dayHours+=stop.driveHours;dayMiles+=stop.miles;current=stop;
-     remaining=await routeThrough([current,deliveryStop]);
+     remaining=await corridorRoute(current,deliveryStop);
    }
    // If the second leg cannot fit the clock, selectTruckStop fails explicitly.
    if(dayHours+entries.filter(e=>e.kind==='break').length*0.5>14)throw new Error('Planned driving and break exceed the duty window. Adjust the daily hours or split the plan.');
@@ -678,7 +725,9 @@ async function buildGenericPlan(){
  }
  if(current.kind!=='delivery')throw new Error('Trip exceeds the 16-day planning limit. Split this route into separate trip plans.');
 
- if(totalHours>cycle)throw new Error('Estimated driving needs '+totalHours.toFixed(1)+' hours, exceeding the entered '+cycle+' cycle hours. Update available cycle hours or divide the route around a reset/recap.');
+ const HOS_CYCLE_REFERENCE=70;
+ if(totalHours>HOS_CYCLE_REFERENCE)adjustmentNotes.push('HOS WARNING: estimated driving of '+totalHours.toFixed(1)+' hours exceeds a 70-hour/8-day cycle. A reset or recap is required.');
+ else adjustmentNotes.push('HOS reminder: this plan does not know your remaining cycle hours. Confirm '+totalHours.toFixed(1)+' estimated driving hours against your actual ELD cycle before departure.');
  lastPlanStops=stops;lastOrigin=stops[0];lastDest=stops[stops.length-1];
  // Each selected leg has been road-estimated. No invented road geometry is exported.
  lastRoute={distance:totalMiles*1609.344,duration:totalHours*3600,geometry:null};
@@ -837,7 +886,7 @@ async function buildPlan(){
   if(departure&&appointment&&new Date(departure)>new Date(appointment))throw new Error("Departure must be before the delivery appointment.");
   await buildGenericPlan();
   const activeNetwork=val('network');
-  const disallowed=lastPlanStops.filter(s=>s.kind==='break'||s.kind==='rest').filter(s=>!allowedBrand(brandOf(s.name),s.kind,s.automaticNetworkFallback?'automatic-fallback':activeNetwork));
+  const disallowed=lastPlanStops.filter(s=>s.kind==='break'||s.kind==='rest').filter(s=>!s.driverSelected).filter(s=>!allowedBrand(brandOf(s.name),s.kind,s.automaticNetworkFallback?'automatic-fallback':activeNetwork));
   if(disallowed.length){lastPlanStops=[];lastRoute=null;document.getElementById('generated').innerHTML='';throw new Error('An automatically selected stop does not match the Route Stride stop policy. Generate the plan again.');}
   const timing=document.createElement("div");timing.className="notice small";
   timing.innerHTML="Departure: "+(departure?dateMarkup(departure):"Not entered")+" • Delivery appointment: "+(appointment?dateMarkup(appointment):"Not entered");
