@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const {STOP_POLICY,stopWindow,brandOf,allowedBrand,normalizeMatches}=require('../stop-policy');
 const script=fs.readFileSync(require('node:path').join(__dirname,'../planner.html'),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
 function fixture(distance=1100){
- const values={manualStops:'',yard:'Start',pickup:'Start',delivery:'End',trip:'127532',driver:'Test',truck:'1',trailer:'1',commodity:'General freight',maxHours:'10',avgSpeed:'55',cycle:'60',network:'Pilot / Flying J only',notes:'I-80',departureTime:'2026-10-13T06:00',deliveryTime:'2026-10-20T08:00',overallFeet:'75',widthInches:'102',heightInches:'162',grossWeight:'80000',trailerFeet:'53'};
+ const values={manualStops:'',yard:'Start',pickup:'Start',delivery:'End',trip:'127532',driver:'Test',truck:'1',trailer:'1',commodity:'General freight',maxHours:'10',avgSpeed:'55',network:'Pilot / Flying J only',notes:'I-80',departureTime:'2026-10-13T06:00',deliveryTime:'2026-10-20T08:00',overallFeet:'75',widthInches:'102',heightInches:'162',grossWeight:'80000',trailerFeet:'53'};
  const elements={};for(const [id,value]of Object.entries(values))elements[id]={value,handlers:{},dataset:{},addEventListener(type,fn){this.handlers[type]=fn;}};
  for(const id of ['status','generated','plan','verificationHost','verifiedNavigation','generateBtn'])elements[id]={innerHTML:'',textContent:'',disabled:false,prepend(){},scrollIntoView(){}};
  elements.require300={checked:false,value:'',handlers:{},dataset:{},addEventListener(type,fn){this.handlers[type]=fn;}};
@@ -128,10 +128,11 @@ test('short delivery under 650 miles gets one in-route break/fuel stop without a
  assert.match(elements.generated.innerHTML,/under 650 estimated road miles include one scheduled 30-minute break\/fuel stop/);
  assert.doesNotMatch(elements.generated.innerHTML,/DAY 2/);
 });
-test('cycle shortage blocks the completed plan',async()=>{
- const {context,elements}=fixture();elements.cycle.value='3';
- await assert.rejects(context.buildGenericPlan(),/cycle hours/);
- assert.equal(vm.runInContext('lastPlanStops.length',context),0);
+test('plan carries an HOS reminder instead of a cycle-hours input',async()=>{
+ const {context,elements}=fixture();
+ await context.buildGenericPlan();
+ assert.equal(elements.cycle,undefined);
+ assert.match(elements.generated.innerHTML,/HOS reminder: this plan does not know your remaining cycle hours/);
 });
 test('provider failure clears stale exports and always releases the generate button',async()=>{
  const {context,elements}=fixture();context.selectTruckStop=async()=>{throw new Error('Truck-stop license unavailable');};
