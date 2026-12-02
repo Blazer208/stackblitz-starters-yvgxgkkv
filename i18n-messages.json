@@ -489,34 +489,6 @@
     "Открыть 123Loadboard",
     "Відкрити 123Loadboard"
   ],
-  "LOTTERY UPDATES": [
-    "ACTUALIZACIONES DE LOTERÍA",
-    "لاٹری کی تازہ معلومات",
-    "تحديثات اليانصيب",
-    "ОБНОВЛЕНИЯ ЛОТЕРЕЙ",
-    "ОНОВЛЕННЯ ЛОТЕРЕЙ"
-  ],
-  "Jackpots & latest winning numbers": [
-    "Premios mayores y últimos números ganadores",
-    "جیک پاٹ اور تازہ جیتنے والے نمبر",
-    "الجوائز الكبرى وأحدث الأرقام الفائزة",
-    "Джекпоты и последние выигрышные номера",
-    "Джекпоти й останні виграшні номери"
-  ],
-  "Est. annuity jackpot": [
-    "Premio mayor estimado en anualidades",
-    "تخمینی سالانہ اقساط والا جیک پاٹ",
-    "الجائزة الكبرى التقديرية بأقساط سنوية",
-    "Оценка джекпота с ежегодными выплатами",
-    "Оцінка джекпоту зі щорічними виплатами"
-  ],
-  "Next drawing": [
-    "Próximo sorteo",
-    "اگلی قرعہ اندازی",
-    "السحب القادم",
-    "Следующий тираж",
-    "Наступний тираж"
-  ],
   "Cash option": [
     "Opción en efectivo",
     "یکمشت نقد رقم",
@@ -558,13 +530,6 @@
     "جارٍ التحقق من النتائج الرسمية…",
     "Проверка официальных результатов…",
     "Перевірка офіційних результатів…"
-  ],
-  "Checking lottery results…": [
-    "Comprobando resultados de lotería…",
-    "لاٹری کے نتائج کی جانچ جاری ہے…",
-    "جارٍ التحقق من نتائج اليانصيب…",
-    "Проверка результатов лотереи…",
-    "Перевірка результатів лотереї…"
   ],
   "Dispatcher Trip Planner": [
     "Planificador de viajes para despachadores",
@@ -2680,13 +2645,6 @@
     "Mega Ball",
     "Mega Ball"
   ],
-  "Lottery jackpots and drawing results": [
-    "Premios mayores y resultados de sorteos",
-    "لاٹری جیک پاٹ اور قرعہ اندازی کے نتائج",
-    "الجوائز الكبرى ونتائج السحب",
-    "Джекпоты и результаты розыгрышей",
-    "Джекпоти й результати розіграшів"
-  ],
   "Results temporarily unavailable. Use the official results link below.": [
     "Resultados temporalmente no disponibles. Usa el enlace oficial de abajo.",
     "نتائج عارضی طور پر دستیاب نہیں۔ نیچے سرکاری نتائج کا لنک استعمال کریں۔",
@@ -2694,33 +2652,12 @@
     "Результаты временно недоступны. Используйте официальную ссылку ниже.",
     "Результати тимчасово недоступні. Скористайтеся офіційним посиланням нижче."
   ],
-  "Source: Texas Lottery. Estimates before taxes. Results refresh automatically; verify against the official draw.": [
-    "Fuente: Texas Lottery. Estimaciones antes de impuestos. Los resultados se actualizan automáticamente; compáralos con el sorteo oficial.",
-    "ذریعہ: Texas Lottery۔ تخمینے ٹیکس سے پہلے ہیں۔ نتائج خودکار تازہ ہوتے ہیں؛ سرکاری قرعہ اندازی سے تصدیق کریں۔",
-    "المصدر: Texas Lottery. تقديرات قبل الضرائب. تُحدَّث النتائج تلقائيًا؛ تحقّق من السحب الرسمي.",
-    "Источник: Texas Lottery. Оценки до налогов. Результаты обновляются автоматически; сверяйте с официальным розыгрышем.",
-    "Джерело: Texas Lottery. Оцінки до податків. Результати оновлюються автоматично; звіряйте з офіційним розіграшем."
-  ],
   "Update delayed — showing the last confirmed results.": [
     "Actualización retrasada: se muestran los últimos resultados confirmados.",
     "تازہ کاری میں تاخیر — آخری تصدیق شدہ نتائج دکھائے جا رہے ہیں۔",
     "تأخر التحديث — تُعرض آخر نتائج مؤكدة.",
     "Обновление задерживается — показаны последние подтверждённые результаты.",
     "Оновлення затримується — показано останні підтверджені результати."
-  ],
-  "official results at Texas Lottery": [
-    "resultados oficiales de Texas Lottery",
-    "Texas Lottery پر سرکاری نتائج",
-    "النتائج الرسمية لدى Texas Lottery",
-    "официальные результаты Texas Lottery",
-    "офіційні результати Texas Lottery"
-  ],
-  "Source: Texas Lottery": [
-    "Fuente: Texas Lottery",
-    "ذریعہ: Texas Lottery",
-    "المصدر: Texas Lottery",
-    "Источник: Texas Lottery",
-    "Джерело: Texas Lottery"
   ],
   "Last confirmed draw": [
     "Último sorteo confirmado",

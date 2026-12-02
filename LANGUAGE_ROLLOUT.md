@@ -7,12 +7,12 @@ Implemented for English, Spanish, Urdu, Arabic, Russian and Ukrainian. The Russi
 - Native HTML homepage copy replaces the image-only marketing text; the original illustration remains decorative.
 - Local catalog contains Spanish, Urdu, Arabic, Russian and Ukrainian columns, in that order. No external translation service receives any account or trip information.
 - Original English text is retained for restoration and semantic planning/print checks. Dynamic UI updates, accessible labels, prompts, errors and print controls translate from that source.
-- Lottery re-renders dates and schedules on language changes without another request or losing expanded history. Trip date views update independently of stored ISO values.
+- Trip date views update independently of stored ISO values.
 - Form values, implicit select values, facility names, addresses, trip data, navigation URLs and GPX generation remain intact. Auth, session and server protections remain in place; only the three language assets were added to the public allowlist.
 
 ## Verification
 
-Run `npm ci` then `npm test`. Coverage includes all published pages, six-language switching and English restoration, preference persistence, RTL direction, dynamic text, lottery dates/history/request count, and a complete saved-trip build with navigation, print and byte-identical GPX across all six languages. Existing routing, OCR, security, session, stop selection and lottery regressions also run. CI installs the pinned test dependencies.
+Run `npm ci` then `npm test`. Coverage includes all published pages, six-language switching and English restoration, preference persistence, RTL direction, dynamic text, and a complete saved-trip build with navigation, print and byte-identical GPX across all six languages. Existing routing, OCR, security, session, stop selection regressions also run. CI installs the pinned test dependencies.
 
 ## Deployment gate
 

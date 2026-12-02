@@ -48,17 +48,6 @@ test('every shipped HTML page integrates same-origin language assets and native 
   for(const {code}of languages){p.api.setLanguage(code);await settle();assert.deepEqual(Array.from(p.document.querySelectorAll('input,textarea,select'),el=>el.value),inputs,file+' '+code);assert.deepEqual(Array.from(p.document.querySelectorAll('[href],[src]'),el=>el.getAttribute('href')||el.getAttribute('src')),urls,file+' URLs '+code);}
  }
 });
-test('lottery rerenders localized dates immediately without fetching again or losing expanded history',async()=>{
- const p=page('<html><head></head><body><div data-lottery-ticker></div></body></html>');await p.api.ready;
- const draw={date:'2026-11-14',numbers:[1,12,23,34,45],specialBall:6,powerPlay:2};
- const records=['powerball','mega-millions'].map(id=>({id,status:'fresh',estimatedJackpot:200000000,cashValue:100000000,nextDrawDate:'2026-11-17',latest:draw,recent:[draw],checkedAt:'2026-11-16T14:00:00Z'}));
- let requests=0;
- const ctx=vm.createContext({window:p.window,document:p.document,fetch:async()=>{requests++;return {ok:true,json:async()=>({games:records})};},Intl,AbortSignal,setInterval:()=>{},console});
- vm.runInContext(fs.readFileSync(path.join(root,'lottery-ticker.js'),'utf8'),ctx);await settle();
- const details=p.document.querySelector('details');details.open=true;details.setAttribute('open','');
- const urls=Array.from(p.document.querySelectorAll('a'),a=>a.href);const numbers=Array.from(p.document.querySelectorAll('.lottery-ball'),b=>b.textContent);
- for(const {code}of languages){p.api.setLanguage(code);await settle();assert.equal(requests,1);assert.equal(p.document.querySelector('details').open,true);assert.deepEqual(Array.from(p.document.querySelectorAll('.lottery-ball'),b=>b.textContent),numbers);assert.deepEqual(Array.from(p.document.querySelectorAll('a'),a=>a.href),urls);const expected=new Intl.DateTimeFormat(p.api.locale(),{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date('2026-11-14T12:00:00Z'));assert.equal(p.document.querySelector('.lottery-draw-date').textContent,expected);}
-});
 test('full saved-trip navigation, print and GPX survive all six language switches with real page DOM',async()=>{
  const html=fs.readFileSync(path.join(root,'planner.html'),'utf8');const p=page(html);await p.api.ready;
  for(const el of p.document.querySelectorAll('*'))el.scrollIntoView=()=>{};
