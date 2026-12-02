@@ -361,6 +361,7 @@ async function revisePlannedStop(ordinal,replacementInput){
  if(!selected)return;
  const address=replacementInput?replacementInput.address:prompt('Replacement truck stop full street address (recalculates the entire trip)',selected.address);
  if(address===null||!address||!address.trim()||address.trim()===selected.address)return;
+ if(lastPlanStops.some(s=>s.address===address.trim())){alert('That address is already a stop on this trip. Choose a different replacement.');return false;}
  const name=replacementInput?replacementInput.name:prompt('Replacement facility name',selected.name);
  if(name===null||!name||!name.trim())return;
  // Prefer coordinates already known for listed truck stops; public geocoders miss many real truck-stop addresses.
