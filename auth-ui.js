@@ -46,7 +46,11 @@
      try{await post('/api/auth/logout',{});sessionStorage.clear();location.assign('/login.html');}catch(e){alert(e.message);}
    });
    document.getElementById('inviteButton').addEventListener('click',async()=>{
-     try{const data=await post('/api/auth/invite',{});document.getElementById('inviteUrl').value=data.url;document.getElementById('invitationPanel').hidden=false;}catch(e){alert(e.message);}
+     try{const data=await post('/api/auth/invite',{});document.getElementById('inviteUrl').value=data.url;document.getElementById('invitationPanel').hidden=false;document.getElementById('inviteUrl').focus();document.getElementById('inviteMsg').textContent='Invitation created. Expires in 24 hours; single use.';}catch(e){alert(e.message);}
+   });
+   document.getElementById('copyInvite')?.addEventListener('click',async()=>{
+     const f=document.getElementById('inviteUrl'),m=document.getElementById('inviteMsg');
+     try{await navigator.clipboard.writeText(f.value);m.textContent='Copied.';}catch(e){f.focus();f.select();m.textContent='Press and hold to copy the selected link.';}
    });
  }
 })();
