@@ -17,8 +17,8 @@ test('server blocks direct planner/API access, uses real sessions, and persists 
  const post=(url,data,cookie='',origin=base)=>fetch(base+url,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin,Cookie:cookie},body:JSON.stringify(data),redirect:'manual'});
  try{
   await start();
-  const homepage=await fetch(base+'/');assert.equal(homepage.status,200);{const h=await homepage.text();assert.match(h,/data-fuel-tracker/);assert.match(h,/data-driver-pulse/);assert.doesNotMatch(h,/lottery|powerball|mega millions/i);}
-  for(const asset of ['/fuel-tracker.js','/driver-pulse.js','/widgets.css','/i18n.js','/i18n.css','/i18n-messages.json'])assert.equal((await fetch(base+asset)).status,200);
+  const homepage=await fetch(base+'/');assert.equal(homepage.status,200);{const h=await homepage.text();assert.doesNotMatch(h,/data-fuel-tracker|data-driver-pulse|rsWidgets/);assert.doesNotMatch(h,/lottery|powerball|mega millions/i);}
+  for(const asset of ['/fuel-tracker.js','/driver-pulse.js','/tool-panels.js','/widgets.css','/i18n.js','/i18n.css','/i18n-messages.json'])assert.equal((await fetch(base+asset)).status,200);
   for(const gone of ['/lottery.js','/lottery-ticker.js','/api/lottery'])assert.equal((await fetch(base+gone)).status,404);
   assert.equal((await post('/api/fuel-prices',{})).status,405);
   const page=await fetch(base+'/planner.html',{redirect:'manual'});assert.equal(page.status,302);assert.equal(page.headers.get('location'),'/login.html');
