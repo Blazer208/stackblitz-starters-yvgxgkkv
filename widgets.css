@@ -15,3 +15,12 @@
 .rs-list{padding-left:18px;margin:0 0 8px}.rs-list li{margin-bottom:8px}
 .rs-estimate{background:#eef4fb;border-radius:8px;padding:8px}
 @media print{.rs-widgets{display:none}}
+
+/* Keep embedded tools legible against their white cards in the dark planner. */
+.tool-panel .rs-card{color:#10243b;background:#fff;color-scheme:light}
+.tool-panel .rs-card h2,.tool-panel .rs-card h3,.tool-panel .rs-card p,.tool-panel .rs-card label,.tool-panel .rs-card legend,.tool-panel .rs-card li,.tool-panel .rs-card strong{color:#10243b}
+.tool-panel .rs-table{color:#10243b;background:#fff}
+.tool-panel .rs-table th,.tool-panel .rs-table td{color:#10243b;background:#fff;overflow-wrap:anywhere}
+.tool-panel .rs-table caption,.tool-panel .rs-small{color:#33475f}
+.tool-panel .rs-btn{color:#10243b;background:#fff}
+.tool-panel .rs-btn.rs-on{color:#fff;background:#10243b}
