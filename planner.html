@@ -117,11 +117,13 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}input,texta
 .owner-invite{background:#ffb928;color:#10243b;border:2px solid #fff;font-weight:900;min-height:44px}
 .tool-panel{margin:12px 0}.tool-panel[hidden]{display:none}.tool-panel-head{margin-bottom:6px}.tool-panel .rs-card{max-width:100%;overflow-x:auto}
 @media(max-width:700px){.tool-btn,.owner-invite{flex:1 1 100%}}
+.road-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.road-fields select{font-size:16px;padding:12px;width:100%}.road-source-links{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.road-source-links p{width:100%}.road-link{display:inline-block;margin:5px 0;background:#164e63;color:#f3fbff;text-decoration:none;font-weight:800}.road-alert{border:1px solid #47627c;border-radius:12px;padding:12px;margin:10px 0}.road-alert p{margin:6px 0}.road-alert-results{margin:12px 0}@media(max-width:700px){.road-fields{grid-template-columns:1fr}.road-link{width:100%}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="/widgets.css">
 <script src="/fuel-tracker.js" defer></script>
 <script src="/driver-pulse.js" defer></script>
+<script src="/road-conditions.js" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -132,10 +134,11 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}input,texta
   <div class="version">VERSION 0.6.4 — 200–300 MILE STOP SPACING</div>
  </div>
 
- <nav class="actions no-print" aria-label="Dispatch Pro tools"><a class="btn freight" href="/freight-loads.html"><span aria-hidden="true">🚚</span> Find Freight Loads</a><button id="dieselToolBtn" class="btn tool-btn" type="button" aria-expanded="false" aria-controls="dieselPanel"><span aria-hidden="true">⛽</span> Diesel Price Tracker</button><button id="pulseToolBtn" class="btn tool-btn" type="button" aria-expanded="false" aria-controls="pulsePanel"><span aria-hidden="true">💓</span> Driver Pulse</button><span class="muted" style="align-self:center">Find the load. Plan the route. Manage the trip.</span></nav>
+ <nav class="actions no-print" aria-label="Dispatch Pro tools"><a class="btn freight" href="/freight-loads.html"><span aria-hidden="true">🚚</span> Find Freight Loads</a><button id="dieselToolBtn" class="btn tool-btn" type="button" aria-expanded="false" aria-controls="dieselPanel"><span aria-hidden="true">⛽</span> Diesel Price Tracker</button><button id="pulseToolBtn" class="btn tool-btn" type="button" aria-expanded="false" aria-controls="pulsePanel"><span aria-hidden="true">💓</span> Driver Pulse</button><button id="roadToolBtn" class="btn tool-btn" type="button" aria-expanded="false" aria-controls="roadPanel"><span aria-hidden="true">🚧</span> Road &amp; Weather Conditions</button><span class="muted" style="align-self:center">Find the load. Plan the route. Manage the trip.</span></nav>
 
 <section id="dieselPanel" class="tool-panel no-print" aria-label="Diesel Price Tracker" hidden><div class="tool-panel-head"><button type="button" class="btn secondary tool-close" data-close="dieselPanel">Close Diesel Price Tracker</button></div><div data-fuel-tracker></div></section>
 <section id="pulsePanel" class="tool-panel no-print" aria-label="Driver Pulse" hidden><div class="tool-panel-head"><button type="button" class="btn secondary tool-close" data-close="pulsePanel">Close Driver Pulse</button></div><div data-driver-pulse></div></section>
+<section id="roadPanel" class="tool-panel no-print" aria-label="Road and Weather Conditions" hidden><div class="tool-panel-head"><button type="button" class="btn secondary tool-close" data-close="roadPanel">Close Road Conditions</button></div><div data-road-conditions></div></section>
 <div class="card form-card">
   <h2>Build Trip</h2><a class="btn secondary" href="historical-awareness.html" style="margin-left:8px;background:#c81e2a;color:#fff;border:2px solid #ff6470;font-weight:900;box-shadow:0 0 0 3px rgba(200,30,42,.22),0 5px 16px rgba(0,0,0,.25)">📖 Historical Awareness</a><a class="btn secondary" href="otr-fitness.html" style="margin-left:8px;background:#14523f;color:#fff;border:2px solid #56d6a0;font-weight:900" aria-label="Open the OTR fitness and mobility guide">💪 OTR Fitness</a><a class="btn secondary" href="signed-bol.html" onclick="this.href='signed-bol.html?trip='+encodeURIComponent(document.getElementById('trip').value)" style="margin-left:8px;background:#22694d;color:#fff" aria-label="Photograph and share a signed bill of lading">📸 SEND SIGNED BOL</a><div class="dispatch-upload-feature"><div class="dispatch-upload-copy"><strong>⚡ FASTEST WAY TO BUILD YOUR TRIP</strong><span>Have a dispatch sheet or route PDF? Upload or scan it to start your trip plan.</span></div><a class="btn dispatch-upload-btn" href="route-import.html" aria-label="Upload or scan dispatch route paperwork"><span aria-hidden="true">📄 ⬆</span> UPLOAD / SCAN DISPATCH ROUTE <span aria-hidden="true">→</span></a></div>
   <div class="grid">
