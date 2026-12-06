@@ -1,6 +1,6 @@
 'use strict';
 (function(){
- const pairs=[['dieselToolBtn','dieselPanel'],['pulseToolBtn','pulsePanel']];
+ const pairs=[['dieselToolBtn','dieselPanel'],['pulseToolBtn','pulsePanel'],['roadToolBtn','roadPanel']];
  function setOpen(btn,panel,open){btn.setAttribute('aria-expanded',String(open));panel.hidden=!open;}
  pairs.forEach(([b,pn])=>{const btn=document.getElementById(b),panel=document.getElementById(pn);if(!btn||!panel)return;
   btn.addEventListener('click',()=>{const open=btn.getAttribute('aria-expanded')!=='true';
