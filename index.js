@@ -5,6 +5,7 @@ const {normalizeMatches,brandOf,allowedBrand}=require('./stop-policy');
 const stopDirectory=require('./stop-directory');
 const automaticStopEngine=require('./automatic-stop-engine');
 const eiaFuel=require('./eia-fuel').createFuelService();
+const roadWeather=require('./road-weather');
 const {createAuth}=require('./auth');
 const auth=createAuth({dbPath:process.env.AUTH_DB_PATH||'/data/accounts.sqlite',origin:process.env.APP_ORIGIN,setupHash:process.env.OWNER_SETUP_TOKEN_HASH,setupExpires:process.env.OWNER_SETUP_EXPIRES?Number(process.env.OWNER_SETUP_EXPIRES):Date.now()+86400000});
 
@@ -122,7 +123,7 @@ async function truckRoute(req,res){
   if(routeCache.size>=100)routeCache.delete(routeCache.keys().next().value);routeCache.set(key,result);return json(res,200,result);
  }catch(e){console.error('Road estimate failed',e.message);return json(res,502,{error:'Planning road network unavailable; try again'});}
 }
-const publicFiles=new Set(['/index.html','/login.html','/signup.html','/pricing.html','/welcome.html','/auth-ui.js','/tool-panels.js','/stop-policy.js','/historical-awareness.html','/fuel-tracker.js','/driver-pulse.js','/widgets.css','/i18n.js','/i18n.css','/i18n-messages.json']);
+const publicFiles=new Set(['/index.html','/login.html','/signup.html','/pricing.html','/welcome.html','/auth-ui.js','/tool-panels.js','/stop-policy.js','/historical-awareness.html','/fuel-tracker.js','/driver-pulse.js','/road-conditions.js','/widgets.css','/i18n.js','/i18n.css','/i18n-messages.json']);
 const protectedFiles=new Set(['/freight-loads.html','/planner.html','/route-import.html','/signed-bol.html','/pilot-flyingj-directory.html','/ta-petro-directory.html','/loves-directory.html','/Route_Stride_Demo.html','/otr-fitness.html']);
 const securityHeaders={
  'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
@@ -145,6 +146,16 @@ const server = http.createServer(async (req, res) => {
     if(req.method==='POST'&&!auth.sameOrigin(req))return json(res,403,{error:'Invalid request origin'});
     if(!auth.limit('routing:'+user.id,1200,3600000))return json(res,429,{error:'Your hourly planning limit has been reached. Try later.'});
     if(!auth.limit('routing-burst:'+user.id,600,60000))return json(res,429,{error:'Too many planning requests. Try shortly.'});
+  }
+  if(urlPath==='/api/road-weather-alerts'){
+    if(req.method!=='GET')return json(res,405,{error:'Use GET'});
+    const user=auth.userFor(req);if(!user)return json(res,401,{error:'Sign in required'});
+    if(!auth.limit('road-weather:'+user.id,180,3600000))return json(res,429,{error:'Weather refresh limit reached; consult the official DOT and NWS sources'});
+    try{
+      const state=new URL(req.url,'http://localhost').searchParams.get('state')||'';
+      if(!roadWeather.CODES.has(state))return json(res,400,{error:'Select a valid state'});
+      return json(res,200,await roadWeather.getAlerts(state));
+    }catch(e){console.warn('NWS alerts lookup failed:',String(e.message).slice(0,120));return json(res,503,{error:'Weather alerts unavailable; use official state DOT and NWS sources'});}
   }
   if(urlPath==='/api/ta-petro-directory'){
     if(req.method!=='GET')return json(res,405,{error:'Use GET'});
