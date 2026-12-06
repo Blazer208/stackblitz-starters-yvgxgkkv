@@ -958,24 +958,6 @@ async function buildPlan(){
 <script>
 (function(){const q=new URLSearchParams(location.search);const address=q.get('pilotStop')||q.get('selectedStop');if(!address)return;const brand=q.get('selectedBrand')||'Pilot';window.routeStrideSelectedStop={name:q.get('selectedStopName')||brand+' Travel Center (listing unverified)',brand,address};const box=document.createElement('div');box.className='card';box.innerHTML='Selected <span translate="no">'+esc(window.routeStrideSelectedStop.name)+'</span> for first-break evaluation at <span translate="no">'+esc(address)+'</span>. Route Stride will geocode this address and truck-route check it when you generate the plan; if it does not fit the route or stop window, planning will report that. Verify the truck entrance before arrival.';document.querySelector('.form-card')?.before(box);})();
 </script>
-<script>
-(function(){
-  const pairs=[['dieselToolBtn','dieselPanel'],['pulseToolBtn','pulsePanel']];
-  const controls=pairs.map(([buttonId,panelId])=>({button:document.getElementById(buttonId),panel:document.getElementById(panelId)}));
-  if(controls.some(({button,panel})=>!button||!panel))return;
-  function closeAll(){
-    controls.forEach(({button,panel})=>{panel.hidden=true;button.setAttribute('aria-expanded','false');});
-  }
-  closeAll();
-  controls.forEach(({button,panel})=>{
-    button.addEventListener('click',()=>{
-      const opening=panel.hidden;
-      closeAll();
-      if(opening){panel.hidden=false;button.setAttribute('aria-expanded','true');panel.scrollIntoView({block:'nearest',behavior:'smooth'});}
-    });
-    panel.querySelectorAll('[data-close]').forEach(close=>close.addEventListener('click',()=>{closeAll();button.focus();}));
-  });
-})();
-</script>
+
 </body></html>
 
