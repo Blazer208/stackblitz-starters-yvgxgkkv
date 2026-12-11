@@ -315,7 +315,22 @@ async function geocode(q){
  const raw=String(q||"").trim();
  const compact=raw.replace(/\bEast\b/gi,"E").replace(/\bWest\b/gi,"W").replace(/\bNorth\b/gi,"N").replace(/\bSouth\b/gi,"S");
  const expanded=raw.replace(/\bE\b/gi,"East").replace(/\bW\b/gi,"West").replace(/\bN\b/gi,"North").replace(/\bS\b/gi,"South");
- const candidates=[raw,compact,expanded];
+ // County-road addresses often have several equivalent spellings in map indexes.
+ // Keep the house number and ZIP in every alternate query; never fall back to a city center.
+ const countyVariants=[raw,compact,expanded];
+ for(const value of [raw,compact,expanded]){
+   countyVariants.push(value.replace(/\b(?:Co\.?\s*Rd|County\s+Rd|County\s+Road|CR)\b/gi,"County Road"));
+   countyVariants.push(value.replace(/\b(?:Co\.?\s*Rd|County\s+Rd|County\s+Road|CR)\b/gi,"Road"));
+ }
+ const candidates=countyVariants;
+ // Known dispatch address: try the facility name as an additional search term,
+ // while retaining the full address so a different facility cannot be substituted.
+ if(/^2471\s+(?:E|East)\s+(?:Co\.?\s*Rd|County\s+(?:Rd|Road))\s*7\s+(?:N|North)\b/i.test(raw)&&/Monte Vista/i.test(raw)){
+   candidates.push("2471 East County Road 7 North, Monte Vista, Colorado 81144");
+   candidates.push("2471 County Road 7 North, Monte Vista, Colorado 81144");
+   candidates.push("2471 E Road 7 N, Monte Vista, Colorado 81144");
+   candidates.push("Worley & McCullough Inc, 2471 E County Road 7 N, Monte Vista, Colorado 81144");
+ }
  if(/2379\s+(E|East)\s+2300\s+(N|North).*Hamer/i.test(raw)){
    candidates.push("Rigby Produce, Hamer, Idaho 83425");
    candidates.push("Blaine Larsen Farms, Hamer, Idaho 83425");
