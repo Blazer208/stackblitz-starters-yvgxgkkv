@@ -10,9 +10,10 @@ async function api(body){
  const data=await res.json();if(!res.ok)throw Error(data.error||'Unable to complete request');return data;
 }
 function el(tag,value){const n=document.createElement(tag);n.textContent=value;return n;}
+function literal(tag,value){const n=el(tag,value);n.setAttribute('translate','no');return n;}
 function action(label,body){const b=el('button',label);b.type='button';b.className='secondary';b.onclick=async()=>{if(body.action==='remove'&&!confirm('Remove this review?'))return;b.disabled=true;try{await api(body);await refresh();message('Review updated.');}catch(e){message(e.message);}finally{b.disabled=false;}};return b;}
 function show(target,rows,mode){const parent=$(target);parent.replaceChildren();if(!rows.length){parent.append(el('p','No reviews to display.'));return;}
- for(const r of rows){const a=document.createElement('article');a.append(el('h3',r.company),el('p',[kinds[r.kind],r.location,r.identifier].filter(Boolean).join(' • ')),el('p','Rating: '+r.rating+' / 5'),el('p',r.comment),el('small',new Date(r.created_at).toLocaleDateString()+(mode==='mine'?' • '+r.status:'')));
+ for(const r of rows){const a=document.createElement('article');a.append(literal('h3',r.company),el('p',kinds[r.kind]),literal('p',[r.location,r.identifier].filter(Boolean).join(' • ')),el('p','Rating: '+r.rating+' / 5'),literal('p',r.comment),el('small',new Date(r.created_at).toLocaleDateString()+(mode==='mine'?' • '+r.status:'')));
  if(mode==='pending'){a.append(document.createElement('br'),action('Publish',{action:'moderate',id:r.id,status:'published'}),action('Reject',{action:'moderate',id:r.id,status:'rejected'}));}
  if(mode==='mine'||(mode==='published'&&isOwner)){a.append(document.createElement('br'),action('Remove',{action:'remove',id:r.id}));}
  parent.append(a);
