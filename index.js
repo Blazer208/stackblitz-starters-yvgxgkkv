@@ -9,6 +9,7 @@ const roadWeather=require('./road-weather');
 const {createAuth}=require('./auth');
 const auth=createAuth({dbPath:process.env.AUTH_DB_PATH||'/data/accounts.sqlite',origin:process.env.APP_ORIGIN,setupHash:process.env.OWNER_SETUP_TOKEN_HASH,setupExpires:process.env.OWNER_SETUP_EXPIRES?Number(process.env.OWNER_SETUP_EXPIRES):Date.now()+86400000});
 
+const companyFeedback=require('./company-reviews').createCompanyReviews(auth);
 const port = process.env.PORT || 3000;
 const root = __dirname;
 
@@ -124,7 +125,7 @@ async function truckRoute(req,res){
  }catch(e){console.error('Road estimate failed',e.message);return json(res,502,{error:'Planning road network unavailable; try again'});}
 }
 const publicFiles=new Set(['/index.html','/login.html','/signup.html','/pricing.html','/welcome.html','/auth-ui.js','/tool-panels.js','/stop-policy.js','/historical-awareness.html','/fuel-tracker.js','/driver-pulse.js','/road-conditions.js','/widgets.css','/i18n.js','/i18n.css','/i18n-messages.json']);
-const protectedFiles=new Set(['/freight-loads.html','/planner.html','/route-import.html','/signed-bol.html','/pilot-flyingj-directory.html','/ta-petro-directory.html','/loves-directory.html','/Route_Stride_Demo.html','/otr-fitness.html']);
+const protectedFiles=new Set(['/company-feedback.html','/company-feedback-ui.js','/freight-loads.html','/planner.html','/route-import.html','/signed-bol.html','/pilot-flyingj-directory.html','/ta-petro-directory.html','/loves-directory.html','/Route_Stride_Demo.html','/otr-fitness.html']);
 const securityHeaders={
  'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
  'Strict-Transport-Security':'max-age=31536000',
@@ -141,6 +142,7 @@ const server = http.createServer(async (req, res) => {
     catch(e){res.setHeader('Cache-Control','no-store');return json(res,503,{status:'unavailable',error:'Fuel price averages are temporarily unavailable; check the EIA source directly.',sourceUrl:'https://www.eia.gov/petroleum/gasdiesel/'});}
   }
   try{if(await auth.handle(req,res,urlPath))return;}catch(e){return json(res,503,{error:'Account service unavailable'});}
+  if(await companyFeedback(req,res,urlPath))return;
   if(urlPath==='/api/truck-route'||urlPath==='/api/truck-stops'||urlPath==='/api/osm-truck-stops'||urlPath==='/api/automatic-stop-candidates'){
     const user=auth.userFor(req);if(!user)return json(res,401,{error:'Sign in required'});
     if(req.method==='POST'&&!auth.sameOrigin(req))return json(res,403,{error:'Invalid request origin'});
