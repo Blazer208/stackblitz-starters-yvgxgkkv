@@ -4828,5 +4828,278 @@
     "الكوارث الحالية لدى فيما",
     "Текущие бедствия FEMA",
     "Поточні надзвичайні ситуації FEMA"
+  ],
+  "Company Feedback | Dispatch Pro": [
+    "Opiniones sobre empresas | Dispatch Pro",
+    "کمپنی کے بارے میں رائے | Dispatch Pro",
+    "آراء عن الشركات | Dispatch Pro",
+    "Отзывы о компаниях | Dispatch Pro",
+    "Відгуки про компанії | Dispatch Pro"
+  ],
+  "Company Feedback": [
+    "Opiniones sobre empresas",
+    "کمپنی کے بارے میں رائے",
+    "آراء عن الشركات",
+    "Отзывы о компаниях",
+    "Відгуки про компанії"
+  ],
+  "Reviews": [
+    "Reseñas",
+    "جائزے",
+    "المراجعات",
+    "Отзывы",
+    "Відгуки"
+  ],
+  "Company Feedback & Reviews": [
+    "Opiniones y reseñas de empresas",
+    "کمپنی کے بارے میں رائے اور جائزے",
+    "آراء ومراجعات الشركات",
+    "Отзывы и оценки компаний",
+    "Відгуки й оцінки компаній"
+  ],
+  "Share firsthand business experiences with trucking companies, freight brokers and shippers. Reviews are user opinions, not verified company records or safety ratings. No company has been independently vetted by this feature.": [
+    "Comparte experiencias directas con transportistas, intermediarios de carga y expedidores. Las reseñas son opiniones de usuarios, no registros verificados ni calificaciones de seguridad. Esta función no verifica empresas de forma independiente.",
+    "ٹرانسپورٹ کمپنیوں، مال برداری کے بروکروں اور مال بھیجنے والوں کے ساتھ اپنے براہ راست تجربات شیئر کریں۔ جائزے صارفین کی آرا ہیں، تصدیق شدہ ریکارڈ یا حفاظتی درجہ بندی نہیں۔ یہ فیچر کسی کمپنی کی آزادانہ تصدیق نہیں کرتا۔",
+    "شارك تجاربك المباشرة مع شركات النقل ووسطاء الشحن والمرسلين. المراجعات آراء المستخدمين وليست سجلات موثقة أو تقييمات سلامة. لا تتحقق هذه الميزة من الشركات بصورة مستقلة.",
+    "Делитесь личным опытом работы с перевозчиками, грузовыми брокерами и отправителями. Отзывы — мнения пользователей, а не проверенные сведения или оценки безопасности. Компании независимо не проверяются.",
+    "Діліться особистим досвідом роботи з перевізниками, вантажними брокерами та відправниками. Відгуки — думки користувачів, а не перевірені дані чи оцінки безпеки. Компанії незалежно не перевіряються."
+  ],
+  "Find company reviews": [
+    "Buscar reseñas de empresas",
+    "کمپنی کے جائزے تلاش کریں",
+    "ابحث عن مراجعات الشركات",
+    "Найти отзывы о компаниях",
+    "Знайти відгуки про компанії"
+  ],
+  "Company name, location, USDOT or MC number": [
+    "Nombre, ubicación, número USDOT o MC",
+    "کمپنی کا نام، مقام، USDOT یا MC نمبر",
+    "اسم الشركة أو موقعها أو رقم USDOT أو MC",
+    "Название, местоположение, номер USDOT или MC",
+    "Назва, місцезнаходження, номер USDOT або MC"
+  ],
+  "Company type": [
+    "Tipo de empresa",
+    "کمپنی کی قسم",
+    "نوع الشركة",
+    "Тип компании",
+    "Тип компанії"
+  ],
+  "All types": [
+    "Todos los tipos",
+    "تمام اقسام",
+    "جميع الأنواع",
+    "Все типы",
+    "Усі типи"
+  ],
+  "Trucking company": [
+    "Empresa de transporte",
+    "ٹرانسپورٹ کمپنی",
+    "شركة نقل بالشاحنات",
+    "Транспортная компания",
+    "Транспортна компанія"
+  ],
+  "Freight broker": [
+    "Intermediario de carga",
+    "مال برداری کا بروکر",
+    "وسيط شحن",
+    "Грузовой брокер",
+    "Вантажний брокер"
+  ],
+  "Search reviews": [
+    "Buscar reseñas",
+    "جائزے تلاش کریں",
+    "ابحث في المراجعات",
+    "Поиск отзывов",
+    "Пошук відгуків"
+  ],
+  "Showing up to 100 matching published reviews. No results does not mean a company is safe or unsafe.": [
+    "Se muestran hasta 100 reseñas publicadas coincidentes. La ausencia de resultados no indica si una empresa es segura o no.",
+    "زیادہ سے زیادہ 100 متعلقہ شائع شدہ جائزے دکھائے جا رہے ہیں۔ نتائج نہ ملنے سے کسی کمپنی کی حفاظت ثابت نہیں ہوتی۔",
+    "يُعرض حتى 100 مراجعة منشورة مطابقة. عدم وجود نتائج لا يعني أن الشركة آمنة أو غير آمنة.",
+    "Показано до 100 подходящих опубликованных отзывов. Отсутствие результатов не говорит о безопасности компании.",
+    "Показано до 100 відповідних опублікованих відгуків. Відсутність результатів не свідчить про безпеку компанії."
+  ],
+  "Leave a review": [
+    "Escribir una reseña",
+    "جائزہ لکھیں",
+    "اكتب مراجعة",
+    "Оставить отзыв",
+    "Залишити відгук"
+  ],
+  "Company name": [
+    "Nombre de la empresa",
+    "کمپنی کا نام",
+    "اسم الشركة",
+    "Название компании",
+    "Назва компанії"
+  ],
+  "Company city and state": [
+    "Ciudad y estado de la empresa",
+    "کمپنی کا شہر اور ریاست",
+    "مدينة الشركة وولايتها",
+    "Город и штат компании",
+    "Місто й штат компанії"
+  ],
+  "USDOT, MC or other business identifier (optional)": [
+    "USDOT, MC u otro identificador comercial (opcional)",
+    "USDOT، MC یا دیگر کاروباری شناخت (اختیاری)",
+    "رقم USDOT أو MC أو معرف تجاري آخر (اختياري)",
+    "USDOT, MC или другой идентификатор (необязательно)",
+    "USDOT, MC або інший ідентифікатор (необов’язково)"
+  ],
+  "Rating": [
+    "Calificación",
+    "درجہ بندی",
+    "التقييم",
+    "Оценка",
+    "Оцінка"
+  ],
+  "5 – Excellent": [
+    "5 – Excelente",
+    "5 – بہترین",
+    "5 – ممتاز",
+    "5 – Отлично",
+    "5 – Відмінно"
+  ],
+  "4 – Good": [
+    "4 – Bueno",
+    "4 – اچھا",
+    "4 – جيد",
+    "4 – Хорошо",
+    "4 – Добре"
+  ],
+  "3 – Average": [
+    "3 – Regular",
+    "3 – اوسط",
+    "3 – متوسط",
+    "3 – Средне",
+    "3 – Середньо"
+  ],
+  "2 – Poor": [
+    "2 – Malo",
+    "2 – خراب",
+    "2 – ضعيف",
+    "2 – Плохо",
+    "2 – Погано"
+  ],
+  "1 – Very poor": [
+    "1 – Muy malo",
+    "1 – بہت خراب",
+    "1 – سيئ جدًا",
+    "1 – Очень плохо",
+    "1 – Дуже погано"
+  ],
+  "Your firsthand experience": [
+    "Tu experiencia directa",
+    "آپ کا براہ راست تجربہ",
+    "تجربتك المباشرة",
+    "Ваш личный опыт",
+    "Ваш особистий досвід"
+  ],
+  "Do not include private contact details, threats, discriminatory remarks, unsupported accusations or confidential load information. Reviews require owner approval before appearing. Submitting again for the same company replaces your existing review and returns it to moderation.": [
+    "No incluyas datos de contacto privados, amenazas, comentarios discriminatorios, acusaciones sin fundamento ni datos confidenciales de cargas. Las reseñas requieren aprobación del propietario. Una nueva reseña de la misma empresa sustituye la anterior y vuelve a moderación.",
+    "نجی رابطے، دھمکیاں، امتیازی تبصرے، بے بنیاد الزامات یا خفیہ لوڈ معلومات شامل نہ کریں۔ اشاعت سے پہلے مالک کی منظوری ضروری ہے۔ اسی کمپنی کا نیا جائزہ پرانے کی جگہ لے گا اور دوبارہ جانچ کے لیے جائے گا۔",
+    "لا تدرج بيانات اتصال خاصة أو تهديدات أو عبارات تمييزية أو اتهامات غير مدعومة أو معلومات شحن سرية. تتطلب المراجعات موافقة المالك قبل النشر. إرسال مراجعة جديدة للشركة نفسها يستبدل السابقة ويعيدها للإشراف.",
+    "Не указывайте личные контакты, угрозы, дискриминационные высказывания, необоснованные обвинения или конфиденциальные данные о грузе. Перед публикацией требуется одобрение владельца. Новый отзыв о той же компании заменяет предыдущий и снова проходит модерацию.",
+    "Не зазначайте приватні контакти, погрози, дискримінаційні висловлювання, необґрунтовані звинувачення чи конфіденційні дані про вантаж. Перед публікацією потрібне схвалення власника. Новий відгук про ту саму компанію замінює попередній і знову проходить модерацію."
+  ],
+  "I confirm this is my own firsthand experience and I have followed these rules.": [
+    "Confirmo que es mi experiencia directa y que he seguido estas reglas.",
+    "میں تصدیق کرتا ہوں کہ یہ میرا اپنا براہ راست تجربہ ہے اور میں نے ان اصولوں پر عمل کیا ہے۔",
+    "أؤكد أن هذه تجربتي المباشرة وأنني اتبعت هذه القواعد.",
+    "Подтверждаю, что это мой личный опыт и я соблюдаю правила.",
+    "Підтверджую, що це мій особистий досвід і я дотримуюся правил."
+  ],
+  "Submit for moderation": [
+    "Enviar a moderación",
+    "جانچ کے لیے جمع کریں",
+    "أرسل للإشراف",
+    "Отправить на модерацию",
+    "Надіслати на модерацію"
+  ],
+  "My reviews": [
+    "Mis reseñas",
+    "میرے جائزے",
+    "مراجعاتي",
+    "Мои отзывы",
+    "Мої відгуки"
+  ],
+  "Owner moderation": [
+    "Moderación del propietario",
+    "مالک کی جانچ",
+    "إشراف المالك",
+    "Модерация владельцем",
+    "Модерація власником"
+  ],
+  "Publish only appropriate firsthand feedback; reject unsupported allegations, personal information and abuse. Published reviews are not verified endorsements. You can remove published reviews from the search results.": [
+    "Publica solo opiniones directas apropiadas; rechaza acusaciones sin fundamento, datos personales y abusos. Las reseñas publicadas no son avales verificados. Puedes retirarlas de la búsqueda.",
+    "صرف مناسب براہ راست رائے شائع کریں؛ بے بنیاد الزامات، ذاتی معلومات اور بدسلوکی مسترد کریں۔ شائع شدہ جائزے تصدیق شدہ سفارش نہیں۔ آپ انہیں نتائج سے ہٹا سکتے ہیں۔",
+    "انشر فقط الآراء المباشرة المناسبة وارفض الاتهامات غير المدعومة والبيانات الشخصية والإساءة. المراجعات المنشورة ليست تزكيات موثقة. يمكنك حذفها من نتائج البحث.",
+    "Публикуйте только уместные отзывы из личного опыта; отклоняйте необоснованные обвинения, личные данные и оскорбления. Опубликованные отзывы не являются проверенными рекомендациями. Их можно убрать из поиска.",
+    "Публікуйте лише доречні відгуки з особистого досвіду; відхиляйте необґрунтовані звинувачення, персональні дані й образи. Опубліковані відгуки не є перевіреними рекомендаціями. Їх можна вилучити з пошуку."
+  ],
+  "Describe payment, communication, detention or your experience.": [
+    "Describe los pagos, la comunicación, las demoras o tu experiencia.",
+    "ادائیگی، رابطے، انتظار یا اپنے تجربے کی وضاحت کریں۔",
+    "صف الدفع أو التواصل أو الانتظار أو تجربتك.",
+    "Опишите оплату, общение, простой или ваш опыт.",
+    "Опишіть оплату, спілкування, простій або свій досвід."
+  ],
+  "Back to Dispatch Pro": [
+    "Volver a Dispatch Pro",
+    "Dispatch Pro پر واپس جائیں",
+    "العودة إلى Dispatch Pro",
+    "Вернуться в Dispatch Pro",
+    "Повернутися до Dispatch Pro"
+  ],
+  "No reviews to display.": [
+    "No hay reseñas para mostrar.",
+    "دکھانے کے لیے کوئی جائزہ نہیں۔",
+    "لا توجد مراجعات لعرضها.",
+    "Нет отзывов для отображения.",
+    "Немає відгуків для показу."
+  ],
+  "Publish": [
+    "Publicar",
+    "شائع کریں",
+    "انشر",
+    "Опубликовать",
+    "Опублікувати"
+  ],
+  "Reject": [
+    "Rechazar",
+    "مسترد کریں",
+    "ارفض",
+    "Отклонить",
+    "Відхилити"
+  ],
+  "Remove this review?": [
+    "¿Eliminar esta reseña?",
+    "یہ جائزہ حذف کریں؟",
+    "حذف هذه المراجعة؟",
+    "Удалить этот отзыв?",
+    "Видалити цей відгук?"
+  ],
+  "Review updated.": [
+    "Reseña actualizada.",
+    "جائزہ اپ ڈیٹ ہو گیا۔",
+    "تم تحديث المراجعة.",
+    "Отзыв обновлён.",
+    "Відгук оновлено."
+  ],
+  "Search updated.": [
+    "Búsqueda actualizada.",
+    "تلاش اپ ڈیٹ ہو گئی۔",
+    "تم تحديث البحث.",
+    "Поиск обновлён.",
+    "Пошук оновлено."
+  ],
+  "Review submitted for owner moderation.": [
+    "Reseña enviada al propietario para moderación.",
+    "جائزہ مالک کی جانچ کے لیے جمع ہو گیا۔",
+    "أُرسلت المراجعة لإشراف المالك.",
+    "Отзыв отправлен на модерацию владельцу.",
+    "Відгук надіслано власнику на модерацію."
   ]
 }
