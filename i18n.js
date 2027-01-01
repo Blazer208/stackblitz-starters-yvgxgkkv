@@ -102,3 +102,6 @@
  }
  return {languages,supported,normalize,translator,start};
 });
+
+/* Route Stride Driver Rewards demo navigation */
+if(typeof document!=='undefined'){document.addEventListener('DOMContentLoaded',()=>{if(location.pathname!=='/'&&location.pathname!=='/index.html')return;const nav=document.querySelector('.translated-home-nav');if(!nav||nav.querySelector('[data-driver-rewards]'))return;const link=document.createElement('a');link.href='/driver-rewards.html';link.textContent='Driver Rewards (Demo)';link.dataset.driverRewards='true';nav.append(link);});}
